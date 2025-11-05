@@ -136,27 +136,53 @@ class _RegisterScreenState extends State<RegisterScreen> {
           SizedBox(height: 30),
 
           ElevatedButton(
-            onPressed: () {
+            onPressed: 
               
-              FirebaseAuth.instance
-                  .createUserWithEmailAndPassword(
-                    email: _emailController.text,
-                    password: _passwordController.text,
-                  )
-                  .then((value) {
-                    Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => bot()),
-                );
-                  }).onError((Error,StackTrace){
-print("error-----$Error");
-                  });
+//               FirebaseAuth.instance
+//                   .createUserWithEmailAndPassword(
+//                     email: _emailController.text,
+//                     password: _passwordController.text,
+//                   )
+//                   .then((value) {
+//                     Navigator.push(
+//                   context,
+//                   MaterialPageRoute(builder: (context) => bot()),
+//                 );
+//                   }).onError((Error,StackTrace){
+// print("error-----$Error");
+//                   });
 
-              if (_formKey.currentState!.validate()) {
+//               if (_formKey.currentState!.validate()) {
                 
-              }
+//               }
 
-              // firestore
+//               // firestore
+() async {
+  if (_formKey.currentState!.validate()) {
+    try {
+      UserCredential userCredential = await FirebaseAuth.instance
+          .createUserWithEmailAndPassword(
+        email: _emailController.text.trim(),
+        password: _passwordController.text.trim(),
+      );
+
+      // ✅ Update display name (full name)
+      await userCredential.user!.updateDisplayName(_nameController.text.trim());
+
+      // Navigate to bottom page
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const bot()),
+      );
+    } on FirebaseAuthException catch (e) {
+      print("Error: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message ?? 'Registration failed')),
+      );
+    }
+  }
+
+
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: _primaryColor,

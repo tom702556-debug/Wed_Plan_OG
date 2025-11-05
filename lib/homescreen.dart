@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/BudgetTracker.dart';
 import 'package:flutter_application_1/Guestlist.dart';
@@ -16,6 +17,8 @@ class Dash extends StatefulWidget {
 }
 
 class _DashState extends State<Dash> {
+     final user = FirebaseAuth.instance.currentUser;
+  
   final Color primaryColor = const Color(0xFF667C8C);
   final Color secondaryColor = Colors.white;
   final TextEditingController _searchController = TextEditingController();
@@ -115,6 +118,8 @@ class _DashState extends State<Dash> {
 
   @override
   Widget build(BuildContext context) {
+       String displayName = user?.displayName ?? "User";
+     String firstLetter = displayName.isNotEmpty ? displayName[0].toUpperCase() : "?";
     final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
 
     return Scaffold(
@@ -165,7 +170,7 @@ class _DashState extends State<Dash> {
             },
             child: CircleAvatar(
               backgroundColor: secondaryColor.withOpacity(0.7),
-              child: Text("T", style: TextStyle(color: primaryColor)),
+              child: Text("$firstLetter", style: TextStyle(color: primaryColor)),
             ),
           ),
           const SizedBox(width: 10),
