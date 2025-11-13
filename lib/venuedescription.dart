@@ -82,7 +82,7 @@ class VenueDes extends StatelessWidget {
                   const SizedBox(height: 20),
                   if (b['budget'] != null)
                     Text(
-                      "Budget: ${b['budget']}",
+                      "Budget: ₹ ${b['budget']}",
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -134,7 +134,7 @@ class VenueDes extends StatelessWidget {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                              builder: (context) => const BookPage()),
+                              builder: (context) =>  BookPage(namehotel: b['name'],budget: b['budget'],)),
                         );
                       },
                       style: ElevatedButton.styleFrom(

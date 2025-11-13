@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "932694343859",
+    "project_id": "wedplan-dc8a3",
+    "storage_bucket": "wedplan-dc8a3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:932694343859:android:fbd1e5bc758d51f960f0c6",
+        "android_client_info": {
+          "package_name": "com.example.flutter_application_1"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAJxPbgjUkfQywD0Anq1_o_SZBNv4dt9Vs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

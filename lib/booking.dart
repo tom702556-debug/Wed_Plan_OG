@@ -1,9 +1,16 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:razorpay_flutter/razorpay_flutter.dart';
+import 'package:wed_plan_1/booked.dart';
+import 'package:wed_plan_1/main.dart';
 import 'package:wed_plan_1/razeropaypage.dart';
 
 
 class BookPage extends StatefulWidget {
-  const BookPage({super.key});
+  String? namehotel ;
+  var budget;
+ BookPage({super.key, this.namehotel,this.budget});
 
   @override
   State<BookPage> createState() => _BookPageState();
@@ -17,6 +24,164 @@ class _BookPageState extends State<BookPage> {
   final TextEditingController nameController = TextEditingController();
   final TextEditingController phoneController = TextEditingController();
   final TextEditingController guestsController = TextEditingController();
+
+
+
+ late Razorpay _razorpay;
+  var txtcontrol = TextEditingController();
+  void opencheckout(amount) async {
+    amount = amount * 100;
+    var options = {
+      'key': 'rzp_test_1DP5mmOlF5G5ag',
+      'amount': amount,
+      'name': nameController.text,
+      'description': 'Payment',
+      'retry': {'enabled': true, 'max_count': 1},
+      'send_sms_hash': true,
+      'prefill': {'contact': phoneController.text, 'email': 'test@razorpay.com'},
+      'external': {
+        'wallets': ['paytm']
+      }
+    };
+    try {
+      _razorpay.open(options);
+    } catch (e) {
+      debugPrint('error:e');
+    }
+  }
+
+  // void handlePaymentsuccess(PaymentSuccessResponse response) {
+  //   Fluttertoast.showToast(
+  //       msg: "Payment successful" + response.paymentId!,
+  //       toastLength: Toast.LENGTH_SHORT);
+  // }
+
+  //  void handlePaymentsuccess(PaymentSuccessResponse response) {
+  //   Fluttertoast.showToast(
+  //     msg: "Payment Successful: ${response.paymentId}",
+  //     toastLength: Toast.LENGTH_SHORT,
+  //   );
+
+  //   // ✅ Prepare booking data to pass to Booke()
+  //   final bookingData = {
+  //     "name": "John Doe",
+  //     "guests": "150",
+  //     "date": "2025-12-10",
+  //     "phone": "9999999999",
+  //     "amount": txtcontrol.text,
+  //     "paymentId": response.paymentId,
+  //   };
+
+  //   // ✅ Navigate to Booke() page
+  //   // Navigator.pushReplacement(
+  //   //   context,
+  //   //   MaterialPageRoute(
+  //   //     builder: (context) => Booke(bookingData: bookingData),
+  //   //   ),
+  //   // );
+  //      _razorpay.clear(); 
+  //    WidgetsBinding.instance.addPostFrameCallback((_) {
+  //   Navigator.pushReplacement(
+  //     context,
+  //     MaterialPageRoute(
+  //       builder: (context) => Booke(bookingData: bookingData),
+  //     ),
+  //   );
+  // });
+  // }
+
+
+  void handlePaymentSuccess(PaymentSuccessResponse response) async {
+  Fluttertoast.showToast(
+    msg: "Payment Successful: ${response.paymentId}",
+    toastLength: Toast.LENGTH_SHORT,
+  );
+
+  // // ✅ Prepare booking data
+  // final bookingData = {
+  //   "name": nameController.text,
+  //   "guests": guestsController.text,
+  //   "date": selectedDate,
+  //   "phone": phoneController.text,
+  //   "amount": widget.budget,
+  //   "paymentId": response.paymentId,
+  //   "hotelname":widget.namehotel,
+  // };
+
+  // // ✅ Always clear Razorpay
+  // _razorpay.clear();
+
+  // // ✅ Wait a bit for Razorpay's WebView to close completely
+  // await Future.delayed(const Duration(milliseconds: 800));
+
+  // // ✅ Use navigatorKey to navigate safely
+  // navigatorKey.currentState?.pushReplacement(
+  //   MaterialPageRoute(
+  //     builder: (context) => Booke(bookingData: bookingData),
+  //   ),
+  // );
+   final bookingData = {
+      "name": nameController.text,
+      "guests": guestsController.text,
+      "date": selectedDate?.toIso8601String(),
+      "phone": phoneController.text,
+      "amount": widget.budget,
+      "hotelName": widget.namehotel,
+      "paymentId": response.paymentId,
+      "timestamp": FieldValue.serverTimestamp(),
+    };
+
+    try {
+      // ✅ Store booking in Firestore
+      await FirebaseFirestore.instance.collection("bookings").add(bookingData);
+
+      _razorpay.clear();
+      await Future.delayed(const Duration(milliseconds: 800));
+
+      // ✅ Navigate to Booke page with booking data
+      navigatorKey.currentState?.pushReplacement(
+        MaterialPageRoute(
+          builder: (context) => Booke(bookingData: bookingData),
+        ),
+      );
+    } catch (e) {
+      Fluttertoast.showToast(msg: "Error saving booking: $e");
+    }
+  }
+
+
+
+
+  void handlepaymenterror(PaymentSuccessResponse response) {
+    Fluttertoast.showToast(
+        msg: "Payment failed" + response.paymentId!,
+        toastLength: Toast.LENGTH_SHORT);
+  }
+
+  void handleExternalwallet(ExternalWalletResponse response) {
+    Fluttertoast.showToast(
+        msg: "Payment failed" + response.walletName!,
+        toastLength: Toast.LENGTH_SHORT);
+  }
+
+  @override
+  void dispose() {
+    // TODO: implement dispose
+    super.dispose();
+    _razorpay.clear();
+  }
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    _razorpay = Razorpay();
+    _razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, handlePaymentSuccess);
+    _razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, handlepaymenterror);
+    _razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, handleExternalwallet);
+  }
+
+
 
   Future<void> _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
@@ -147,16 +312,23 @@ class _BookPageState extends State<BookPage> {
                               borderRadius: BorderRadius.circular(10)),
                         ),
                         onPressed: () {
-                          if (_formKey.currentState!.validate()) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text("Booking Confirmed!"),
-                                backgroundColor: Colors.green,
-                              ),
-                            );
-                          }
+                          // if (_formKey.currentState!.validate()) {
+                          //   ScaffoldMessenger.of(context).showSnackBar(
+                          //     const SnackBar(
+                          //       content: Text("Booking Confirmed!"),
+                          //       backgroundColor: Colors.green,
+                          //     ),
+                          //   );
+                          // }
 
-                        //  Navigator.push(context, MaterialPageRoute(builder: (context)=>Homescreenn()));
+                        //  Navigator.push(context, MaterialPageRoute(builder: (context)=>Homescreen(name: nameController.text,
+                        //  phnnum: phoneController.text, date: selectedDate,numberofgust: guestsController.text,hotelname: widget.namehotel,budget:widget.budget
+                        //  )));
+
+                         setState(() {
+                    int amount = widget.budget;
+                    opencheckout(amount);
+                  });
                         },
                         child: const Text(
                           "Book Now",
@@ -174,4 +346,3 @@ class _BookPageState extends State<BookPage> {
     );
   }
 }
-

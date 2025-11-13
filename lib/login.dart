@@ -4,7 +4,6 @@ import 'package:wed_plan_1/Registerpage.dart';
 import 'package:wed_plan_1/bottom.dart';
 import 'package:wed_plan_1/forgotpass.dart';
 
-
 const Color _primaryColor = Color(0xFF667C8C);
 
 class LoginRegisterScreen extends StatefulWidget {
@@ -40,10 +39,12 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 40.0),
           children: [
             Center(
-              child: Image.network(
-                'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWkECe2YSut2yQcNqL-1rNEXo_EO5UKhXO1A&s',
-                fit: BoxFit.cover,
-                height: 160,
+              child: CircleAvatar(
+                radius: 100,
+                backgroundColor: Colors.grey[200],
+                backgroundImage: const NetworkImage(
+                  'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWkECe2YSut2yQcNqL-1rNEXo_EO5UKhXO1A&s',
+                ),
               ),
             ),
             const SizedBox(height: 30),
@@ -132,10 +133,9 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
                       email: _emailController.text.trim(),
                       password: _passwordController.text.trim(),
                     );
-
                     Navigator.pushReplacement(
                       context,
-                      MaterialPageRoute(builder: (context) => const bot()),
+                      MaterialPageRoute(builder: (context) => const Bot()),
                     );
                   } on FirebaseAuthException catch (e) {
                     String message;
@@ -148,12 +148,10 @@ class _LoginRegisterScreenState extends State<LoginRegisterScreen> {
                     } else if (e.code == 'user-disabled') {
                       message = 'This account has been disabled.';
                     } else if (e.code == 'too-many-requests') {
-                      message =
-                          'Too many failed attempts. Try again later.';
+                      message = 'Too many failed attempts. Try again later.';
                     } else {
                       message = e.message ?? 'An unknown error occurred.';
                     }
-
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(message),

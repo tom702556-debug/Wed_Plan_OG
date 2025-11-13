@@ -2,7 +2,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:wed_plan_1/login.dart';
 
-
 const Color _primaryColor = Color(0xFF667C8C);
 
 class forgotscreen extends StatefulWidget {
@@ -28,14 +27,12 @@ class _forgotscreenState extends State<forgotscreen> {
         await FirebaseAuth.instance.sendPasswordResetEmail(
           email: _emailController.text.trim(),
         );
-
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Password reset link sent to your email.'),
             backgroundColor: Colors.green,
           ),
         );
-
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (context) => const LoginRegisterScreen()),
@@ -49,19 +46,12 @@ class _forgotscreenState extends State<forgotscreen> {
         } else {
           message = e.message ?? 'An unknown error occurred.';
         }
-
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(message),
-            backgroundColor: Colors.red,
-          ),
+          SnackBar(content: Text(message), backgroundColor: Colors.red),
         );
       } catch (e) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error: $e'),
-            backgroundColor: Colors.red,
-          ),
+          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
         );
       }
     }
@@ -81,10 +71,12 @@ class _forgotscreenState extends State<forgotscreen> {
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 40.0),
           children: [
             Center(
-              child: Image.network(
-                'https://wallpapergod.com/images/hd/wedding-aesthetic-2880X1620-wallpaper-uj4lb9aglth1jg2u.jpeg',
-                fit: BoxFit.cover,
-                height: 160,
+              child: CircleAvatar(
+                radius: 100,
+                backgroundColor: Colors.grey[200],
+                backgroundImage: const NetworkImage(
+                  'https://wallpapergod.com/images/hd/wedding-aesthetic-2880X1620-wallpaper-uj4lb9aglth1jg2u.jpeg',
+                ),
               ),
             ),
             const SizedBox(height: 30),
@@ -126,6 +118,25 @@ class _forgotscreenState extends State<forgotscreen> {
               child: const Text(
                 'Send Reset Link',
                 style: TextStyle(fontSize: 18, color: Colors.white),
+              ),
+            ),
+            const SizedBox(height: 20),
+            TextButton(
+              onPressed: () {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const LoginRegisterScreen(),
+                  ),
+                );
+              },
+              child: const Text(
+                'Back to Login',
+                style: TextStyle(
+                  color: _primaryColor,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],

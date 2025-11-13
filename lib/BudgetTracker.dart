@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
-const Color _spentColor = Color.fromARGB(255, 0, 150, 136);
-const Color _allocatedColor = Color.fromARGB(255, 105, 96, 204);
+const Color _primaryColor = Color(0xFF667C8C);
+const Color _spentColor = Color(0xFF667C8C);
+const Color _allocatedColor = Color(0xFF879BAB);
 const Color _remainingColor = Colors.green;
 
 class BudgetCategory {
@@ -47,8 +48,9 @@ class _BudgetTrackerScreenState extends State<BudgetTrackerScreen> {
     showDialog(
       context: context,
       builder: (context) {
-        final controller =
-            TextEditingController(text: totalBudget.toStringAsFixed(0));
+        final controller = TextEditingController(
+          text: totalBudget.toStringAsFixed(0),
+        );
         return AlertDialog(
           title: const Text('Set Overall Budget'),
           content: TextField(
@@ -62,7 +64,7 @@ class _BudgetTrackerScreenState extends State<BudgetTrackerScreen> {
               child: const Text('Cancel'),
             ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: _allocatedColor),
+              style: ElevatedButton.styleFrom(backgroundColor: _primaryColor),
               onPressed: () {
                 setState(() {
                   totalBudget = double.tryParse(controller.text) ?? totalBudget;
@@ -97,7 +99,9 @@ class _BudgetTrackerScreenState extends State<BudgetTrackerScreen> {
                   onChanged: (value) => name = value,
                 ),
                 TextField(
-                  decoration: const InputDecoration(labelText: 'Allocated Amount'),
+                  decoration: const InputDecoration(
+                    labelText: 'Allocated Amount',
+                  ),
                   keyboardType: TextInputType.number,
                   onChanged: (value) => allocated = double.tryParse(value) ?? 0,
                 ),
@@ -111,15 +115,20 @@ class _BudgetTrackerScreenState extends State<BudgetTrackerScreen> {
           ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Cancel')),
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: _allocatedColor),
+              style: ElevatedButton.styleFrom(backgroundColor: _primaryColor),
               onPressed: () {
                 if (name.isNotEmpty) {
                   setState(() {
                     categories.add(
-                      BudgetCategory(name: name, allocated: allocated, spent: spent),
+                      BudgetCategory(
+                        name: name,
+                        allocated: allocated,
+                        spent: spent,
+                      ),
                     );
                     _updateTotals();
                   });
@@ -137,10 +146,12 @@ class _BudgetTrackerScreenState extends State<BudgetTrackerScreen> {
   void _editCategory(int index) {
     final category = categories[index];
     final nameController = TextEditingController(text: category.name);
-    final allocatedController =
-        TextEditingController(text: category.allocated.toString());
-    final spentController =
-        TextEditingController(text: category.spent.toString());
+    final allocatedController = TextEditingController(
+      text: category.allocated.toString(),
+    );
+    final spentController = TextEditingController(
+      text: category.spent.toString(),
+    );
 
     showDialog(
       context: context,
@@ -157,7 +168,9 @@ class _BudgetTrackerScreenState extends State<BudgetTrackerScreen> {
                 ),
                 TextField(
                   controller: allocatedController,
-                  decoration: const InputDecoration(labelText: 'Allocated Amount'),
+                  decoration: const InputDecoration(
+                    labelText: 'Allocated Amount',
+                  ),
                   keyboardType: TextInputType.number,
                 ),
                 TextField(
@@ -170,15 +183,17 @@ class _BudgetTrackerScreenState extends State<BudgetTrackerScreen> {
           ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Cancel')),
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: _allocatedColor),
+              style: ElevatedButton.styleFrom(backgroundColor: _primaryColor),
               onPressed: () {
                 setState(() {
                   category.name = nameController.text;
                   category.allocated =
-                      double.tryParse(allocatedController.text) ?? category.allocated;
+                      double.tryParse(allocatedController.text) ??
+                      category.allocated;
                   category.spent =
                       double.tryParse(spentController.text) ?? category.spent;
                   _updateTotals();
@@ -202,8 +217,9 @@ class _BudgetTrackerScreenState extends State<BudgetTrackerScreen> {
           content: const Text('Are you sure you want to delete this category?'),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Cancel')),
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
               onPressed: () {
@@ -213,7 +229,10 @@ class _BudgetTrackerScreenState extends State<BudgetTrackerScreen> {
                 });
                 Navigator.pop(context);
               },
-              child: const Text('Delete', style: TextStyle(color: Colors.white)),
+              child: const Text(
+                'Delete',
+                style: TextStyle(color: Colors.white),
+              ),
             ),
           ],
         );
@@ -232,10 +251,11 @@ class _BudgetTrackerScreenState extends State<BudgetTrackerScreen> {
         ),
         backgroundColor: Colors.white,
         elevation: 0,
+        iconTheme: const IconThemeData(color: _primaryColor),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16.0),
-        children: <Widget>[
+        children: [
           _buildOverallSummary(),
           const SizedBox(height: 30),
           const Text(
@@ -256,7 +276,7 @@ class _BudgetTrackerScreenState extends State<BudgetTrackerScreen> {
                 onPressed: _addNewCategory,
                 icon: const Icon(Icons.add_circle_outline, size: 18),
                 label: const Text('+ Add New Category'),
-                style: TextButton.styleFrom(foregroundColor: _allocatedColor),
+                style: TextButton.styleFrom(foregroundColor: _primaryColor),
               ),
             ],
           ),
@@ -310,6 +330,11 @@ class _BudgetTrackerScreenState extends State<BudgetTrackerScreen> {
         const SizedBox(height: 20),
         Center(
           child: OutlinedButton(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: _primaryColor,
+              side: const BorderSide(color: _primaryColor),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            ),
             onPressed: _setOverallBudget,
             child: const Text('Set Overall Budget'),
           ),
@@ -352,7 +377,9 @@ class _BudgetTrackerScreenState extends State<BudgetTrackerScreen> {
   }
 
   Widget _buildSpendingOverviewChart() {
-    double maxAllocation = categories.map((c) => c.allocated).fold(0, (a, b) => a > b ? a : b);
+    double maxAllocation = categories
+        .map((c) => c.allocated)
+        .fold(0, (a, b) => a > b ? a : b);
     if (maxAllocation == 0) maxAllocation = 1;
 
     return Column(
@@ -360,12 +387,19 @@ class _BudgetTrackerScreenState extends State<BudgetTrackerScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           crossAxisAlignment: CrossAxisAlignment.end,
-          children: categories.map((c) => _ChartBarGroup(category: c, maxAllocation: maxAllocation)).toList(),
+          children: categories
+              .map(
+                (c) =>
+                    _ChartBarGroup(category: c, maxAllocation: maxAllocation),
+              )
+              .toList(),
         ),
         const SizedBox(height: 10),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: categories.map((c) => Text(c.name, style: const TextStyle(fontSize: 12))).toList(),
+          children: categories
+              .map((c) => Text(c.name, style: const TextStyle(fontSize: 12)))
+              .toList(),
         ),
         const SizedBox(height: 20),
         Row(
@@ -460,14 +494,13 @@ class _BudgetCategoryItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double progress = category.spent / category.allocated;
-    final String remainingText = 'Rs/-${category.remaining.toStringAsFixed(0)} left';
+    final String remainingText =
+        'Rs/-${category.remaining.toStringAsFixed(0)} left';
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: const BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: Color.fromARGB(255, 230, 230, 230), width: 1),
-        ),
+        border: Border(bottom: BorderSide(color: Color(0xFFE6E6E6), width: 1)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -475,14 +508,20 @@ class _BudgetCategoryItem extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(category.name,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              Text(
+                category.name,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               Text(
                 remainingText,
                 style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: category.remaining > 0 ? _remainingColor : Colors.red),
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: category.remaining > 0 ? _remainingColor : Colors.red,
+                ),
               ),
             ],
           ),
@@ -490,7 +529,7 @@ class _BudgetCategoryItem extends StatelessWidget {
           LinearProgressIndicator(
             value: progress.clamp(0.0, 1.0),
             backgroundColor: Colors.grey[200],
-            valueColor: const AlwaysStoppedAnimation<Color>(_spentColor),
+            valueColor: const AlwaysStoppedAnimation<Color>(_primaryColor),
             minHeight: 8,
             borderRadius: BorderRadius.circular(4),
           ),
@@ -498,17 +537,33 @@ class _BudgetCategoryItem extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Allocated: Rs/-${category.allocated.toStringAsFixed(0)}',
-                  style: const TextStyle(fontSize: 12, color: Colors.black)),
-              Text('Spent: Rs/-${category.spent.toStringAsFixed(0)}',
-                  style: const TextStyle(fontSize: 12, color: Colors.grey)),
+              Text(
+                'Allocated: Rs/-${category.allocated.toStringAsFixed(0)}',
+                style: const TextStyle(fontSize: 12, color: Colors.black),
+              ),
+              Text(
+                'Spent: Rs/-${category.spent.toStringAsFixed(0)}',
+                style: const TextStyle(fontSize: 12, color: Colors.grey),
+              ),
             ],
           ),
           const SizedBox(height: 8),
           Row(
             children: [
-              TextButton(onPressed: onEdit, child: const Text('Edit', style: TextStyle(color: _allocatedColor))),
-              TextButton(onPressed: onDelete, child: const Text('Delete', style: TextStyle(color: Colors.red))),
+              TextButton(
+                onPressed: onEdit,
+                child: const Text(
+                  'Edit',
+                  style: TextStyle(color: _primaryColor),
+                ),
+              ),
+              TextButton(
+                onPressed: onDelete,
+                child: const Text(
+                  'Delete',
+                  style: TextStyle(color: Colors.red),
+                ),
+              ),
             ],
           ),
         ],

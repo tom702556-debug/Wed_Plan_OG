@@ -4,7 +4,7 @@ import 'package:wed_plan_1/firebase_options.dart';
 import 'package:wed_plan_1/splashscreen.dart';
 
 
-
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async{
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,7 +17,7 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp( navigatorKey: navigatorKey, // ✅ Add this
       debugShowCheckedModeBanner: false,
       home: SplashScreen()
     );
